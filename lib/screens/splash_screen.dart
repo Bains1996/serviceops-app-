@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
+import '../widgets/particle_background.dart';
+import '../widgets/premium_widgets.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -11,19 +13,38 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with TickerProviderStateMixin {
+  late AnimationController _ringController;
+  late AnimationController _glowController;
+  late AnimationController _truckController;
+
   @override
   void initState() {
     super.initState();
+    _ringController = AnimationController(
+      duration: const Duration(seconds: 3),
+      vsync: this,
+    )..repeat();
+    _glowController = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    )..repeat(reverse: true);
+    _truckController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..forward();
+
     _navigateToLogin();
   }
 
-  _navigateToLogin() async {
-    await Future.delayed(const Duration(seconds: 3));
+  Future<void> _navigateToLogin() async {
+    await Future.delayed(const Duration(seconds: 4));
     if (mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const LoginScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const LoginScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(
               opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
@@ -37,153 +58,208 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   @override
+  void dispose() {
+    _ringController.dispose();
+    _glowController.dispose();
+    _truckController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppTheme.primaryDark, Color(0xFF111638)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      body: ParticleBackground(
+        particleCount: 30,
+        showOrbs: true,
+        child: SafeArea(
+          child: Stack(
+            children: [
+              // Center content
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Pulsing rings behind logo
+                    AnimatedPulseRing(
+                      size: 180,
+                      color: AppTheme.accentCyan,
+                      child: const SizedBox(width: 180, height: 180),
+                    ),
+
+                    // Logo
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Logo container with gradient border
+                            Container(
+                              width: 100,
+                              height: 100,
+                              decoration: BoxDecoration(
+                                gradient: AppTheme.primaryGradient,
+                                borderRadius: BorderRadius.circular(28),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppTheme.accentCyan.withValues(alpha: 0.4),
+                                    blurRadius: 40,
+                                    spreadRadius: 0,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                  BoxShadow(
+                                    color: AppTheme.accentPurple.withValues(alpha: 0.2),
+                                    blurRadius: 60,
+                                    spreadRadius: 0,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.local_shipping_rounded,
+                                size: 52,
+                                color: Colors.white,
+                              ),
+                            )
+                                .animate()
+                                .fadeIn(duration: 800.ms)
+                                .scale(
+                                  begin: const Offset(0.3, 0.3),
+                                  end: const Offset(1, 1),
+                                  curve: Curves.elasticOut,
+                                  duration: 1200.ms,
+                                )
+                                .then(delay: 300.ms)
+                                .shimmer(
+                                  duration: 2000.ms,
+                                  color: Colors.white.withValues(alpha: 0.4),
+                                ),
+
+                            const SizedBox(height: 32),
+
+                            // App name - animated letters
+                            ShaderMask(
+                              shaderCallback: (bounds) => const LinearGradient(
+                                colors: [
+                                  Colors.white,
+                                  AppTheme.accentCyan,
+                                ],
+                              ).createShader(bounds),
+                              child: Text(
+                                'ServiceOps',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 44,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  letterSpacing: -2,
+                                ),
+                              ),
+                            )
+                                .animate()
+                                .fadeIn(duration: 600.ms, delay: 400.ms)
+                                .slideY(begin: 0.4, end: 0, curve: Curves.easeOutCubic),
+
+                            const SizedBox(height: 8),
+
+                            // Tagline with typing effect
+                            Text(
+                              'AI  ·  DISPATCH  ·  TRUCKING',
+                              style: GoogleFonts.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.accentCyan,
+                                letterSpacing: 4,
+                              ),
+                            )
+                                .animate()
+                                .fadeIn(duration: 600.ms, delay: 600.ms)
+                                .slideY(begin: 0.3, end: 0),
+
+                            const SizedBox(height: 60),
+
+                            // Loading dots
+                            _buildLoadingDots(),
+
+                            const SizedBox(height: 16),
+
+                            // Version
+                            Text(
+                              'v1.0.0',
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                color: AppTheme.textMuted,
+                              ),
+                            ).animate().fadeIn(delay: 1200.ms),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Bottom tagline
+              Positioned(
+                bottom: 60,
+                left: 0,
+                right: 0,
+                child: Column(
+                  children: [
+                    Text(
+                      'Approval-First AI for Trucking Carriers',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: AppTheme.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ).animate().fadeIn(delay: 1000.ms).slideY(begin: 0.2, end: 0),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Built by a trucker, for truckers',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: AppTheme.textMuted,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ).animate().fadeIn(delay: 1200.ms).slideY(begin: 0.2, end: 0),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        child: Stack(
-          children: [
-            // Animated background orbs
-            Positioned(
-              top: MediaQuery.of(context).size.height * 0.2,
-              left: MediaQuery.of(context).size.width * 0.1,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppTheme.accentCyan.withOpacity(0.15),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ).animate()
-                .fadeIn(duration: 1000.ms)
-                .scale(begin: const Offset(0.5, 0.5), end: const Offset(1, 1)),
-            ),
-            Positioned(
-              bottom: MediaQuery.of(context).size.height * 0.3,
-              right: MediaQuery.of(context).size.width * 0.1,
-              child: Container(
-                width: 250,
-                height: 250,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      AppTheme.accentPurple.withOpacity(0.15),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ).animate()
-                .fadeIn(duration: 1000.ms, delay: 200.ms)
-                .scale(begin: const Offset(0.5, 0.5), end: const Offset(1, 1)),
-            ),
-            
-            // Center content
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Logo icon
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.accentCyan.withOpacity(0.4),
-                          blurRadius: 30,
-                          spreadRadius: 0,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.psychology,
-                      size: 56,
-                      color: Colors.white,
-                    ),
-                  ).animate()
-                    .fadeIn(duration: 600.ms)
-                    .scale(begin: const Offset(0.5, 0.5), end: const Offset(1, 1), curve: Curves.elasticOut)
-                    .then(delay: 200.ms)
-                    .shimmer(duration: 1200.ms, color: Colors.white.withOpacity(0.3)),
-                  
-                  const SizedBox(height: 32),
-                  
-                  // App name
-                  Text(
-                    'ServiceOps',
-                    style: GoogleFonts.outfit(
-                      fontSize: 42,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: -1,
-                    ),
-                  ).animate()
-                    .fadeIn(duration: 600.ms, delay: 300.ms)
-                    .slideY(begin: 0.3, end: 0),
-                  
-                  const SizedBox(height: 8),
-                  
-                  // Tagline
-                  Text(
-                    'AI-Powered Dispatch',
-                    style: GoogleFonts.inter(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w400,
-                      color: AppTheme.accentCyan,
-                      letterSpacing: 2,
-                    ),
-                  ).animate()
-                    .fadeIn(duration: 600.ms, delay: 500.ms)
-                    .slideY(begin: 0.3, end: 0),
-                  
-                  const SizedBox(height: 60),
-                  
-                  // Loading indicator
-                  SizedBox(
-                    width: 200,
-                    child: LinearProgressIndicator(
-                      backgroundColor: AppTheme.surfaceGlassBorder,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppTheme.accentCyan),
-                    ),
-                  ).animate()
-                    .fadeIn(duration: 400.ms, delay: 700.ms)
-                    .shimmer(duration: 1500.ms, curve: Curves.easeInOut),
-                ],
-              ),
-            ),
-            
-            // Bottom text
-            Positioned(
-              bottom: 60,
-              left: 0,
-              right: 0,
-              child: Text(
-                'Approval-First AI for Trucking Carriers',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  color: AppTheme.textTertiary,
-                ),
-              ).animate()
-                .fadeIn(duration: 600.ms, delay: 900.ms),
-            ),
-          ],
-        ),
       ),
+    );
+  }
+
+  Widget _buildLoadingDots() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(3, (index) {
+        return Container(
+          width: 8,
+          height: 8,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: AppTheme.accentCyan,
+            shape: BoxShape.circle,
+          ),
+        )
+            .animate(
+              onComplete: (controller) => controller.repeat(),
+            )
+            .fadeIn(
+              delay: Duration(milliseconds: 200 * index),
+              duration: 600.ms,
+            )
+            .then(delay: 600.ms)
+            .fadeOut(duration: 600.ms);
+      }),
     );
   }
 }

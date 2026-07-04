@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
-import '../providers/auth_provider.dart';
 import 'dashboard_screen.dart';
 import 'loads_screen.dart';
 import 'drivers_screen.dart';
@@ -37,7 +34,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 400),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
         child: _screens[_currentIndex],
       ),
       bottomNavigationBar: Container(
@@ -45,10 +44,17 @@ class _HomeScreenState extends State<HomeScreen> {
           color: AppTheme.primaryMid,
           border: Border(
             top: BorderSide(
-              color: AppTheme.surfaceGlassBorder,
+              color: AppTheme.accentCyan.withValues(alpha: 0.15),
               width: 1,
             ),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.4),
+              blurRadius: 20,
+              offset: const Offset(0, -5),
+            ),
+          ],
         ),
         child: SafeArea(
           child: Padding(
@@ -71,25 +77,44 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = _currentIndex == index;
-    
+
     return GestureDetector(
       onTap: () {
-        setState(() => _currentIndex = index);
+        if (_currentIndex != index) {
+          setState(() => _currentIndex = index);
+        }
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected 
-              ? AppTheme.accentCyan.withOpacity(0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          gradient: isSelected
+              ? LinearGradient(
+                  colors: [
+                    AppTheme.accentCyan.withValues(alpha: 0.15),
+                    AppTheme.accentCyan.withValues(alpha: 0.05),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                )
+              : null,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected 
-                ? AppTheme.accentCyan.withOpacity(0.3)
+            color: isSelected
+                ? AppTheme.accentCyan.withValues(alpha: 0.3)
                 : Colors.transparent,
             width: 1,
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppTheme.accentCyan.withValues(alpha: 0.15),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

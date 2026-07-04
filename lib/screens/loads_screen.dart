@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../providers/load_provider.dart';
+import '../widgets/particle_background.dart';
+import '../widgets/premium_widgets.dart';
 
 class LoadsScreen extends StatefulWidget {
   const LoadsScreen({super.key});
@@ -26,23 +28,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            _buildHeader(),
-            
-            // Filter Chips
-            _buildFilterChips(),
-            
-            // Loads List
-            Expanded(
-              child: _buildLoadsList(),
-            ),
-          ],
-        ),
-      ),
+      backgroundColor: Colors.transparent,
       floatingActionButton: Container(
         width: 56,
         height: 56,
@@ -51,7 +37,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: AppTheme.accentCyan.withOpacity(0.3),
+              color: AppTheme.accentCyan.withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -61,7 +47,20 @@ class _LoadsScreenState extends State<LoadsScreen> {
           onPressed: () {},
           backgroundColor: Colors.transparent,
           elevation: 0,
-          child: const Icon(Icons.add, color: Colors.white, size: 28),
+          child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
+        ),
+      ),
+      body: ParticleBackground(
+        particleCount: 8,
+        showOrbs: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(),
+              _buildFilterChips(),
+              Expanded(child: _buildLoadsList()),
+            ],
+          ),
         ),
       ),
     );
@@ -79,9 +78,10 @@ class _LoadsScreenState extends State<LoadsScreen> {
               Text(
                 'Loads',
                 style: GoogleFonts.outfit(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w700,
                   color: Colors.white,
+                  letterSpacing: -1,
                 ),
               ),
               const SizedBox(height: 4),
@@ -90,28 +90,39 @@ class _LoadsScreenState extends State<LoadsScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 14,
                   color: AppTheme.textSecondary,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ).animate()
             .fadeIn(duration: 600.ms)
             .slideX(begin: -0.2, end: 0),
-          
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.accentCyan.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppTheme.accentCyan.withOpacity(0.3)),
+              gradient: LinearGradient(
+                colors: [
+                  AppTheme.accentCyan.withValues(alpha: 0.15),
+                  AppTheme.accentCyan.withValues(alpha: 0.05),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppTheme.accentCyan.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppTheme.accentCyan,
                     shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.accentCyan.withValues(alpha: 0.5),
+                        blurRadius: 6,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -119,7 +130,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
                   '12 Active',
                   style: GoogleFonts.inter(
                     fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     color: AppTheme.accentCyan,
                   ),
                 ),
@@ -134,7 +145,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
 
   Widget _buildFilterChips() {
     final filters = ['All', 'Pending', 'Assigned', 'In Transit', 'Delivered'];
-    
+
     return Container(
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -144,7 +155,7 @@ class _LoadsScreenState extends State<LoadsScreen> {
         itemBuilder: (context, index) {
           final filter = filters[index];
           final isSelected = _selectedFilter == filter;
-          
+
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: GestureDetector(
@@ -155,15 +166,29 @@ class _LoadsScreenState extends State<LoadsScreen> {
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppTheme.accentCyan.withOpacity(0.15)
-                      : AppTheme.surfaceGlass,
-                  borderRadius: BorderRadius.circular(8),
+                  gradient: isSelected
+                      ? LinearGradient(
+                          colors: [
+                            AppTheme.accentCyan.withValues(alpha: 0.2),
+                            AppTheme.accentCyan.withValues(alpha: 0.05),
+                          ],
+                        )
+                      : null,
+                  color: isSelected ? null : AppTheme.surfaceGlass,
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: isSelected
-                        ? AppTheme.accentCyan.withOpacity(0.3)
+                        ? AppTheme.accentCyan.withValues(alpha: 0.4)
                         : AppTheme.surfaceGlassBorder,
                   ),
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: AppTheme.accentCyan.withValues(alpha: 0.15),
+                            blurRadius: 8,
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Text(
                   filter,
@@ -186,29 +211,53 @@ class _LoadsScreenState extends State<LoadsScreen> {
       builder: (context, loadProvider, child) {
         if (loadProvider.isLoading) {
           return Center(
-            child: CircularProgressIndicator(
-              color: AppTheme.accentCyan,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: CircularProgressIndicator(
+                    color: AppTheme.accentCyan,
+                    strokeWidth: 3,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Loading loads...',
+                  style: GoogleFonts.inter(color: AppTheme.textSecondary),
+                ),
+              ],
             ),
           );
         }
 
         final loads = loadProvider.loads;
-        
+
         if (loads.isEmpty) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.local_shipping_outlined,
-                  size: 64,
-                  color: AppTheme.textMuted,
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentCyan.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppTheme.accentCyan.withValues(alpha: 0.2)),
+                  ),
+                  child: const Icon(
+                    Icons.local_shipping_outlined,
+                    size: 40,
+                    color: AppTheme.accentCyan,
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 Text(
                   'No loads found',
                   style: GoogleFonts.outfit(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
@@ -240,202 +289,173 @@ class _LoadsScreenState extends State<LoadsScreen> {
 
   Widget _buildLoadCard(dynamic load, int index) {
     final statusColor = _getStatusColor(load.status.name);
-    
-    return Container(
+
+    return PremiumCard(
       margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.surfaceGlassBorder),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {},
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                // Top row - Load number and status
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppTheme.accentCyan.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        load.loadNumber,
-                        style: GoogleFonts.jetBrainsMono(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.accentCyan,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        load.status.name.toUpperCase(),
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: statusColor,
-                        ),
-                      ),
-                    ),
-                  ],
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppTheme.accentCyan.withValues(alpha: 0.2),
+                      AppTheme.accentCyan.withValues(alpha: 0.05),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppTheme.accentCyan.withValues(alpha: 0.3)),
                 ),
-                
-                const SizedBox(height: 16),
-                
-                // Route
-                Row(
-                  children: [
-                    // Pickup
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'PICKUP',
-                            style: GoogleFonts.inter(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textMuted,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            load.pickupAddress,
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              color: Colors.white,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    
-                    // Arrow
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceDark,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.arrow_forward,
-                        color: AppTheme.accentCyan,
-                        size: 20,
-                      ),
-                    ),
-                    
-                    // Delivery
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            'DELIVERY',
-                            style: GoogleFonts.inter(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textMuted,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            load.deliveryAddress,
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              color: Colors.white,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.end,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  load.loadNumber,
+                  style: GoogleFonts.jetBrainsMono(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.accentCyan,
+                  ),
                 ),
-                
-                const SizedBox(height: 16),
-                
-                // Bottom row - Details
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Driver
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.person_outline,
-                          size: 16,
-                          color: AppTheme.textMuted,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          load.assignedDriverName ?? 'Unassigned',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    
-                    // Weight
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.fitness_center,
-                          size: 16,
-                          color: AppTheme.textMuted,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${load.weight} lbs',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    
-                    // Rate
-                    Text(
-                      '\$${load.rate.toStringAsFixed(0)}',
-                      style: GoogleFonts.outfit(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.success,
-                      ),
-                    ),
-                  ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.3)),
                 ),
-              ],
-            ),
+                child: Text(
+                  load.status.name.toUpperCase(),
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: statusColor,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PICKUP',
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textMuted,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      load.pickupAddress,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppTheme.accentCyan.withValues(alpha: 0.15),
+                      AppTheme.accentPurple.withValues(alpha: 0.1),
+                    ],
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppTheme.accentCyan.withValues(alpha: 0.2)),
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppTheme.accentCyan,
+                  size: 18,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'DELIVERY',
+                      style: GoogleFonts.inter(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textMuted,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      load.deliveryAddress,
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.person_outline_rounded, size: 16, color: AppTheme.textMuted),
+                  const SizedBox(width: 4),
+                  Text(
+                    load.assignedDriverName ?? 'Unassigned',
+                    style: GoogleFonts.inter(fontSize: 12, color: AppTheme.textSecondary),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Icon(Icons.fitness_center_rounded, size: 16, color: AppTheme.textMuted),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${load.weight} lbs',
+                    style: GoogleFonts.inter(fontSize: 12, color: AppTheme.textSecondary),
+                  ),
+                ],
+              ),
+              Text(
+                '\$${load.rate.toStringAsFixed(0)}',
+                style: GoogleFonts.outfit(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.success,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     ).animate()
-      .fadeIn(delay: Duration(milliseconds: 100 * index))
-      .slideY(begin: 0.2, end: 0);
+      .fadeIn(delay: Duration(milliseconds: 80 * index))
+      .slideY(begin: 0.15, end: 0, curve: Curves.easeOutCubic);
   }
 
   Color _getStatusColor(String status) {

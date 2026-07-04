@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/particle_background.dart';
+import '../widgets/premium_widgets.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
 
@@ -30,21 +32,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     setState(() => _isLoading = true);
-    
+
     final authProvider = context.read<AuthProvider>();
     final success = await authProvider.login(
       _emailController.text.trim(),
       _passwordController.text,
     );
-    
+
     setState(() => _isLoading = false);
-    
+
     if (success && mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (context, animation, secondaryAnimation) => const HomeScreen(),
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              const HomeScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return FadeTransition(
               opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
@@ -67,14 +70,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppTheme.primaryDark, Color(0xFF111638)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+      body: ParticleBackground(
+        particleCount: 15,
+        showOrbs: true,
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -82,43 +80,54 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Logo
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.primaryGradient,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.accentCyan.withOpacity(0.3),
-                          blurRadius: 20,
-                        ),
-                      ],
+                  // Logo with glow
+                  AnimatedPulseRing(
+                    size: 120,
+                    color: AppTheme.accentCyan,
+                    child: Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.primaryGradient,
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.accentCyan.withValues(alpha: 0.4),
+                            blurRadius: 30,
+                            spreadRadius: 0,
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.local_shipping_rounded,
+                        size: 42,
+                        color: Colors.white,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.psychology,
-                      size: 44,
-                      color: Colors.white,
-                    ),
-                  ).animate()
-                    .fadeIn(duration: 600.ms)
-                    .scale(begin: const Offset(0.8, 0.8), end: const Offset(1, 1)),
-                  
-                  const SizedBox(height: 24),
-                  
+                  )
+                      .animate()
+                      .fadeIn(duration: 800.ms)
+                      .scale(
+                        begin: const Offset(0.6, 0.6),
+                        end: const Offset(1, 1),
+                        curve: Curves.elasticOut,
+                      ),
+
+                  const SizedBox(height: 32),
+
                   // Title
                   Text(
                     'Welcome Back',
                     style: GoogleFonts.outfit(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
+                      letterSpacing: -1,
                     ),
-                  ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.2, end: 0),
-                  
+                  ).animate().fadeIn(delay: 100.ms).slideY(begin: 0.3, end: 0),
+
                   const SizedBox(height: 8),
-                  
+
                   Text(
                     'Sign in to your dispatch center',
                     style: GoogleFonts.inter(
@@ -126,56 +135,29 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: AppTheme.textSecondary,
                     ),
                   ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2, end: 0),
-                  
+
                   const SizedBox(height: 40),
-                  
+
                   // Login form
-                  Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: AppTheme.surfaceGlass,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppTheme.surfaceGlassBorder,
-                        width: 1,
-                      ),
-                    ),
+                  PremiumCard(
+                    padding: const EdgeInsets.all(28),
+                    showGlow: true,
+                    glowColor: AppTheme.accentCyan,
                     child: Form(
                       key: _formKey,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           // Email field
-                          Text(
-                            'Email',
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
+                          _buildFieldLabel('Email'),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
-                            style: GoogleFonts.inter(color: Colors.white),
-                            decoration: InputDecoration(
-                              hintText: 'dispatcher@company.com',
-                              prefixIcon: const Icon(Icons.email_outlined, color: AppTheme.textMuted),
-                              filled: true,
-                              fillColor: AppTheme.surfaceDark,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: AppTheme.surfaceGlassBorder),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: AppTheme.surfaceGlassBorder),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: AppTheme.accentCyan, width: 2),
-                              ),
+                            style: GoogleFonts.inter(color: Colors.white, fontSize: 15),
+                            decoration: _inputDecoration(
+                              hint: 'dispatcher@company.com',
+                              icon: Icons.mail_outline_rounded,
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -187,48 +169,30 @@ class _LoginScreenState extends State<LoginScreen> {
                               return null;
                             },
                           ),
-                          
-                          const SizedBox(height: 20),
-                          
+
+                          const SizedBox(height: 24),
+
                           // Password field
-                          Text(
-                            'Password',
-                            style: GoogleFonts.inter(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
+                          _buildFieldLabel('Password'),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
-                            style: GoogleFonts.inter(color: Colors.white),
-                            decoration: InputDecoration(
-                              hintText: 'Enter your password',
-                              prefixIcon: const Icon(Icons.lock_outline, color: AppTheme.textMuted),
+                            style: GoogleFonts.inter(color: Colors.white, fontSize: 15),
+                            decoration: _inputDecoration(
+                              hint: 'Enter your password',
+                              icon: Icons.lock_outline_rounded,
                               suffixIcon: IconButton(
                                 icon: Icon(
-                                  _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                                  _obscurePassword
+                                      ? Icons.visibility_off_rounded
+                                      : Icons.visibility_rounded,
                                   color: AppTheme.textMuted,
+                                  size: 20,
                                 ),
                                 onPressed: () {
                                   setState(() => _obscurePassword = !_obscurePassword);
                                 },
-                              ),
-                              filled: true,
-                              fillColor: AppTheme.surfaceDark,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: AppTheme.surfaceGlassBorder),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: AppTheme.surfaceGlassBorder),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(color: AppTheme.accentCyan, width: 2),
                               ),
                             ),
                             validator: (value) {
@@ -238,9 +202,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               return null;
                             },
                           ),
-                          
+
                           const SizedBox(height: 12),
-                          
+
                           // Forgot password
                           Align(
                             alignment: Alignment.centerRight,
@@ -250,57 +214,82 @@ class _LoginScreenState extends State<LoginScreen> {
                                 'Forgot Password?',
                                 style: GoogleFonts.inter(
                                   color: AppTheme.accentCyan,
-                                  fontSize: 14,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
                           ),
-                          
-                          const SizedBox(height: 24),
-                          
+
+                          const SizedBox(height: 28),
+
                           // Login button
                           SizedBox(
                             height: 56,
-                            child: ElevatedButton(
-                              onPressed: _isLoading ? null : _login,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.accentCyan,
-                                foregroundColor: AppTheme.primaryDark,
-                                disabledBackgroundColor: AppTheme.accentCyan.withOpacity(0.5),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                elevation: 0,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: AppTheme.primaryGradient,
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppTheme.accentCyan.withValues(alpha: 0.3),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
                               ),
-                              child: _isLoading
-                                  ? const SizedBox(
-                                      width: 24,
-                                      height: 24,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppTheme.primaryDark,
+                              child: ElevatedButton(
+                                onPressed: _isLoading ? null : _login,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  foregroundColor: Colors.white,
+                                  disabledBackgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: _isLoading
+                                    ? const SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'Sign In',
+                                            style: GoogleFonts.inter(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          const Icon(Icons.arrow_forward_rounded, size: 20),
+                                        ],
                                       ),
-                                    )
-                                  : Text(
-                                      'Sign In',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                              ),
                             ),
-                          ).animate()
-                            .fadeIn(delay: 300.ms)
-                            .slideY(begin: 0.2, end: 0),
+                          )
+                              .animate()
+                              .fadeIn(delay: 300.ms)
+                              .slideY(begin: 0.2, end: 0),
                         ],
                       ),
                     ),
-                  ).animate()
-                    .fadeIn(delay: 200.ms)
-                    .slideY(begin: 0.3, end: 0),
-                  
-                  const SizedBox(height: 24),
-                  
+                  )
+                      .animate()
+                      .fadeIn(delay: 200.ms)
+                      .slideY(begin: 0.3, end: 0),
+
+                  const SizedBox(height: 28),
+
                   // Register link
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -312,26 +301,44 @@ class _LoginScreenState extends State<LoginScreen> {
                           fontSize: 14,
                         ),
                       ),
-                      TextButton(
-                        onPressed: () {
+                      GestureDetector(
+                        onTap: () {
                           Navigator.of(context).push(
                             PageRouteBuilder(
-                              pageBuilder: (context, animation, secondaryAnimation) => const RegisterScreen(),
+                              pageBuilder: (context, animation, secondaryAnimation) =>
+                                  const RegisterScreen(),
                               transitionsBuilder: (context, animation, secondaryAnimation, child) {
-                                return FadeTransition(
-                                  opacity: animation,
+                                return SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(1, 0),
+                                    end: Offset.zero,
+                                  ).animate(CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOutCubic,
+                                  )),
                                   child: child,
                                 );
                               },
+                              transitionDuration: const Duration(milliseconds: 400),
                             ),
                           );
                         },
-                        child: Text(
-                          'Sign Up',
-                          style: GoogleFonts.inter(
-                            color: AppTheme.accentCyan,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppTheme.accentCyan.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: AppTheme.accentCyan.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Text(
+                            'Sign Up',
+                            style: GoogleFonts.inter(
+                              color: AppTheme.accentCyan,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
@@ -342,6 +349,52 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFieldLabel(String label) {
+    return Text(
+      label,
+      style: GoogleFonts.inter(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: AppTheme.textSecondary,
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration({
+    required String hint,
+    required IconData icon,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hint,
+      prefixIcon: Icon(icon, color: AppTheme.textMuted, size: 20),
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: AppTheme.surfaceDark,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.surfaceGlassBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.surfaceGlassBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.accentCyan, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppTheme.error, width: 2),
       ),
     );
   }

@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../providers/ai_dispatch_provider.dart';
+import '../widgets/particle_background.dart';
+import '../widgets/premium_widgets.dart';
 
 class AiOpsScreen extends StatefulWidget {
   const AiOpsScreen({super.key});
@@ -46,25 +48,29 @@ class _AiOpsScreenState extends State<AiOpsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    _buildAIInput(),
-                    const SizedBox(height: 20),
-                    _buildAIPlan(),
-                    const SizedBox(height: 100),
-                  ],
+      backgroundColor: Colors.transparent,
+      body: ParticleBackground(
+        particleCount: 10,
+        showOrbs: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      _buildAIInput(),
+                      const SizedBox(height: 20),
+                      _buildAIPlan(),
+                      const SizedBox(height: 100),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -134,23 +140,18 @@ class _AiOpsScreenState extends State<AiOpsScreen> {
             if (_showSettings) _buildSettingsPanel(),
             
             // Main input card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppTheme.accentCyan.withOpacity(0.1),
-                    AppTheme.accentPurple.withOpacity(0.1),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppTheme.accentCyan.withOpacity(0.3),
-                  width: 1,
-                ),
+            PremiumCard(
+              showGlow: true,
+              glowColor: AppTheme.accentCyan,
+              gradient: LinearGradient(
+                colors: [
+                  AppTheme.accentCyan.withValues(alpha: 0.08),
+                  AppTheme.accentPurple.withValues(alpha: 0.08),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -227,7 +228,7 @@ class _AiOpsScreenState extends State<AiOpsScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.accentCyan,
                         foregroundColor: AppTheme.primaryDark,
-                        disabledBackgroundColor: AppTheme.accentCyan.withOpacity(0.5),
+                        disabledBackgroundColor: AppTheme.accentCyan.withValues(alpha: 0.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -431,8 +432,8 @@ class _AiOpsScreenState extends State<AiOpsScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: plan.source == 'openrouter'
-                              ? AppTheme.accentCyan.withOpacity(0.15)
-                              : AppTheme.accentAmber.withOpacity(0.15),
+                              ? AppTheme.accentCyan.withValues(alpha: 0.15)
+                              : AppTheme.accentAmber.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -502,9 +503,9 @@ class _AiOpsScreenState extends State<AiOpsScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTheme.error.withOpacity(0.1),
+                  color: AppTheme.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppTheme.error.withOpacity(0.3)),
+                  border: Border.all(color: AppTheme.error.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,7 +588,7 @@ class _AiOpsScreenState extends State<AiOpsScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: priorityColor.withOpacity(0.15),
+                        color: priorityColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(

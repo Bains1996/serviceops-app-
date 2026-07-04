@@ -266,7 +266,7 @@ class AppTheme {
     ),
     chipTheme: ChipThemeData(
       backgroundColor: surfaceCard,
-      selectedColor: accentCyan.withOpacity(0.2),
+      selectedColor: accentCyan.withValues(alpha: 0.2),
       side: const BorderSide(color: surfaceGlassBorder),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
@@ -313,10 +313,10 @@ class AppTheme {
   double backgroundOpacity = 0.08,
 }) {
   return BoxDecoration(
-    color: Colors.white.withOpacity(backgroundOpacity),
+    color: Colors.white.withValues(alpha: backgroundOpacity),
     borderRadius: BorderRadius.circular(borderRadius),
     border: Border.all(
-      color: Colors.white.withOpacity(borderOpacity),
+      color: Colors.white.withValues(alpha: borderOpacity),
       width: 1,
     ),
   );
@@ -342,7 +342,7 @@ class AppTheme {
 }) {
   return [
     BoxShadow(
-      color: color.withOpacity(0.3),
+      color: color.withValues(alpha: 0.3),
       blurRadius: blurRadius,
       spreadRadius: spreadRadius,
     ),

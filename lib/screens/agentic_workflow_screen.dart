@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../providers/agentic_workflow_provider.dart';
+import '../widgets/particle_background.dart';
+import '../widgets/premium_widgets.dart';
 
 class AgenticWorkflowScreen extends StatefulWidget {
   const AgenticWorkflowScreen({super.key});
@@ -16,27 +18,31 @@ class _AgenticWorkflowScreenState extends State<AgenticWorkflowScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.primaryDark,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [
-                    _buildSchedulerStatus(),
-                    const SizedBox(height: 20),
-                    _buildAgentGrid(),
-                    const SizedBox(height: 20),
-                    _buildExecutionHistory(),
-                    const SizedBox(height: 100),
-                  ],
+      backgroundColor: Colors.transparent,
+      body: ParticleBackground(
+        particleCount: 8,
+        showOrbs: false,
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      _buildSchedulerStatus(),
+                      const SizedBox(height: 20),
+                      _buildAgentGrid(),
+                      const SizedBox(height: 20),
+                      _buildExecutionHistory(),
+                      const SizedBox(height: 100),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -126,13 +132,10 @@ class _AgenticWorkflowScreenState extends State<AgenticWorkflowScreen> {
   Widget _buildSchedulerStatus() {
     return Consumer<AgenticWorkflowProvider>(
       builder: (context, provider, child) {
-        return Container(
+        return PremiumCard(
+          showGlow: true,
+          glowColor: provider.isSchedulerRunning ? AppTheme.success : AppTheme.textMuted,
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceCard,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.surfaceGlassBorder),
-          ),
           child: Row(
             children: [
               // Status indicator
@@ -266,13 +269,8 @@ class _AgenticWorkflowScreenState extends State<AgenticWorkflowScreen> {
   }
 
   Widget _buildAgentCard(_AgentInfo agent, int index) {
-    return Container(
+    return PremiumCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.surfaceGlassBorder),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -335,13 +333,7 @@ class _AgenticWorkflowScreenState extends State<AgenticWorkflowScreen> {
   }
 
   Widget _buildExecutionHistory() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.surfaceGlassBorder),
-      ),
+    return PremiumCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

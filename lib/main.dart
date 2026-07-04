@@ -20,9 +20,9 @@ void main() {
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF0A0E27),
-    systemNavigationBarIconBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarColor: Color(0xFFF8F9FC),
+    systemNavigationBarIconBrightness: Brightness.dark,
   ));
 
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
@@ -51,7 +51,7 @@ class ServiceOpsApp extends StatelessWidget {
       child: MaterialApp(
         title: 'ServiceOps AI',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.lightTheme,
         home: const SplashScreen(),
       ),
     );
